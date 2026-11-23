@@ -113,3 +113,22 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    - =modified_swapped.json=: Contains both Hyper and Bracket/Parentheses swap.
    - =swap_brackets.py=: Script that generates the complex Layer 3 mapping and re-calculates the MD5 checksum.
    - =fix_keymap.py=: Sets the Hyper key's keycode on Layers 2 and 3 and rewrites the MD5 checksum the Launcher checks.
+
+** XKB swap configuration (X11)
+   For a Shift-based swap, import =xkb_swap.json= in Launcher with the
+   keyboard in Win/Android mode. It restores the stock bracket and Fn
+   mappings and sends F13 from the key between left Ctrl and left Alt.
+   Run =keychron/apply_xkb.sh= from an X11 session. It maps F13 to Hyper
+   on Mod3 and changes the host keymap for all keyboards in that session:
+
+   | Key            | Plain | Shift |
+   |----------------+-------+-------|
+   | 9              | 9     | [     |
+   | 0              | 0     | ]     |
+   | physical [ key | (     | {     |
+   | physical ] key | )     | }     |
+
+   The autostart entry =keychron-xkb.desktop= reapplies the XKB map at
+   login. If the desktop resets the map later, rerun =apply_xkb.sh=.
+   It does not apply to other computers or Wayland sessions. Keep
+   =modified_swapped.json= as the previous Fn-based configuration.

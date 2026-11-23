@@ -1,0 +1,14 @@
+// Shift+9/0 yields brackets; the bracket keys yield parentheses/braces.
+partial alphanumeric_keys
+xkb_symbols "basic" {
+    key <AE09> { symbols[Group1] = [ 9, bracketleft ], symbols[Group2] = [ 9, bracketleft ] };
+    key <AE10> { symbols[Group1] = [ 0, bracketright ], symbols[Group2] = [ 0, bracketright ] };
+    key <AD11> { symbols[Group1] = [ parenleft, braceleft ], symbols[Group2] = [ parenleft, braceleft ] };
+    key <AD12> { symbols[Group1] = [ parenright, braceright ], symbols[Group2] = [ parenright, braceright ] };
+};
+
+partial modifier_keys
+xkb_symbols "hyper" {
+    key <FK13> { [ Hyper_L ] };
+    modifier_map Mod3 { <FK13> };
+};

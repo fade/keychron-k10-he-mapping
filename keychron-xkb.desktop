@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Keychron XKB mapping
+Comment=Apply bracket swap and Hyper mapping in X11
+Exec=/home/oreillyb/system_scripts/keychron/apply_xkb.sh
+Terminal=false
+X-GNOME-Autostart-enabled=true
