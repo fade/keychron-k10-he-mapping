@@ -1,0 +1,11 @@
+default partial alphanumeric_keys modifier_keys
+xkb_symbols "basic" {
+    include "us(basic)"
+    name[Group1] = "English (Keychron bracket swap)";
+    key <AE09> { [ 9, bracketleft ] };
+    key <AE10> { [ 0, bracketright ] };
+    key <AD11> { [ parenleft, braceleft ] };
+    key <AD12> { [ parenright, braceright ] };
+    replace key <FK19> { [ Hyper_L ] };
+    modifier_map Mod3 { <FK19> };
+};

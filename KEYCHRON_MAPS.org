@@ -132,3 +132,39 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    login. If the desktop resets the map later, rerun =apply_xkb.sh=.
    It does not apply to other computers or Wayland sessions. Keep
    =modified_swapped.json= as the previous Fn-based configuration.
+
+** GNOME-managed X11 layout
+   The GNOME input source =keychron_us= uses the system XKB symbols file
+   installed by =make install-keychron-xkb= from the parent repository.
+   GNOME discovers the layout through =xkb-native/rules/evdev.xml=, copied
+   to =~/.config/xkb/rules/evdev.xml=. Select the source with:
+   : gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'keychron_us')]"
+   Import =xkb_native_f19.json= in Launcher (Win/Android mode). It sends
+   F19 from the Hyper key; the layout maps F19 to Hyper on Mod3. This
+   avoids the multimedia mapping that overrides F13. The old X11 script
+   and F13 keymap remain a fallback, not part of this configuration.
+
+   On 2026-11-24 the Jabra Evolve 75 AVRCP device reconnected and GNOME
+   retained the custom layout, including F19/Hyper, as verified with
+   =xkbcomp=. The system symbols file must be installed again on a new
+   machine; verify it after changes to the system XKB data.
+
+** Portability and keyboard keycodes
+   These keyboard profiles are optional and are not applied by workstation
+   provisioning. The GNOME-managed layout above was verified on this GNOME
+   X11 session; it has not been verified with StumpWM, Rhizome/Wayland, or
+   macOS. Those environments select and install keyboard layouts differently.
+
+   The Launcher profile is stored on the keyboard and travels between hosts.
+   =xkb_native_f19.json= sends F19 for Hyper on the Win/Android layers, so
+   any other host using this profile must map F19 to Hyper separately. In
+   particular, the existing river setting =fade:f13_hyper= expects F13 and
+   will not make F19 Hyper. =xkb_swap.json= instead sends F13 and is the
+   fallback for that arrangement. No macOS Hyper mapping is supplied here.
+
+   The explicit parent-repository Make target installs only an XKB symbols
+   file; it does not select a layout, register it with GNOME, or import a
+   Launcher profile. Its =XKB_SYMBOLS_DIR= and =SUDO= variables can be
+   overridden for systems with different paths or privilege commands. When
+   registering the custom layout, merge its registry entry with existing
+   user XKB registry entries rather than overwriting them.
