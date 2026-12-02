@@ -151,16 +151,35 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
 
 ** Portability and keyboard keycodes
    These keyboard profiles are optional and are not applied by workstation
-   provisioning. The GNOME-managed layout above was verified on this GNOME
-   X11 session; it has not been verified with StumpWM, Rhizome/Wayland, or
-   macOS. Those environments select and install keyboard layouts differently.
+   provisioning. The Launcher profile is stored on the keyboard and travels
+   between hosts, so the host must map whichever key the profile sends.
 
-   The Launcher profile is stored on the keyboard and travels between hosts.
-   =xkb_native_f19.json= sends F19 for Hyper on the Win/Android layers, so
-   any other host using this profile must map F19 to Hyper separately. In
-   particular, the existing river setting =fade:f13_hyper= expects F13 and
-   will not make F19 Hyper. =xkb_swap.json= instead sends F13 and is the
-   fallback for that arrangement. No macOS Hyper mapping is supplied here.
+   On a Linux host with the dotfiles, the Rhizome (river, libxkbcommon)
+   session selects =fade:hyper,fade:bracket_swap= through
+   =XKB_DEFAULT_OPTIONS= in =~/.config/rhizome/session-env=. Both options
+   are defined in the dotfiles' =~/.config/xkb= (=symbols/fade= and
+   =rules/evdev=). A river guest provisioned by the parent repository gets
+   the same string from =river_session_xkb_options= in its =river_session=
+   role.
+
+   - =fade:hyper= maps both F13 and F19 to =Hyper_L= on =Mod3=, so
+     =xkb_swap.json= (F13) and =xkb_native_f19.json= (F19) both give Hyper.
+     =fade:f13_hyper= remains an alias of =fade:hyper=.
+   - =fade:bracket_swap= gives the layout in the table of the "XKB swap
+     configuration (X11)" section.
+   - =modified_swapped.json= swaps the brackets in firmware, so
+     =fade:bracket_swap= on top of it swaps them a second time. With that
+     profile, select =fade:hyper= alone.
+
+   The Dell laptop's built-in keyboard gets its own per-device layout from
+   =river/laptop-keyboard= in the parent repository (Hyper on the left
+   Windows key, its own bracket swap), applied by device name. So
+   =XKB_DEFAULT_OPTIONS= governs only other keyboards, such as the Keychron.
+
+   Verification status: the Rhizome options are checked by compiling the
+   keymap with =xkbcli compile-keymap=; they have not been exercised in a
+   running Rhizome session. StumpWM and macOS are unverified, and no macOS
+   Hyper mapping is supplied.
 
    The explicit parent-repository Make target installs only an XKB symbols
    file; it does not select a layout, register it with GNOME, or import a
