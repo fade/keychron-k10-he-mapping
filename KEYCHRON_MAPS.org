@@ -1,5 +1,5 @@
 #+TITLE: Keychron K10 HE Mapping Instructions
-#+AUTHOR: Gemini CLI
+#+AUTHOR: Brian O'Reilly
 #+DATE: 2026-04-11
 
 * Keychron K10 HE Configuration
@@ -44,14 +44,14 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    The canonical profile uses F19 (=110=) instead:
    : python3 scripts/fix_keymap.py profiles/xkb_native_f19.json 110
 
-   *Host side*: the =fade:f13_hyper= XKB option, from =~/.config/xkb= in
-   the dotfiles. Without it F13 arrives as =XF86Tools= and Hyper does
-   nothing.
-   - Wayland (libxkbcommon reads =~/.config/xkb= itself): add
-     =fade:f13_hyper= to the XKB options, e.g.
-     =XKB_DEFAULT_OPTIONS=ctrl:nocaps,shift:both_capslock,fade:f13_hyper=.
+   *Host side*: the =fade:hyper= XKB option, from =~/.config/xkb= in the
+   dotfiles (=fade:f13_hyper= is an alias of it). Without it F13 arrives as
+   =XF86Tools=, F19 as =F19=, and Hyper does nothing.
+   - Wayland (libxkbcommon reads =~/.config/xkb= itself): add =fade:hyper=
+     to the XKB options, as the Rhizome session does with
+     =XKB_DEFAULT_OPTIONS=fade:hyper,fade:bracket_swap=.
    - X: append the symbols to the keymap and load it with the user path:
-     : setxkbmap -print | sed '/xkb_symbols/s/"\([^"]*\)"/"\1+fade(f13_hyper)"/' \
+     : setxkbmap -print | sed '/xkb_symbols/s/"\([^"]*\)"/"\1+fade(hyper)"/' \
      :     | xkbcomp -w 0 -I$HOME/.config/xkb - "$DISPLAY"
 
 ** 2. Parentheses & Square Brackets (Fn Layer)
@@ -138,7 +138,8 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
 
    Reliable sequence:
    1. Factory reset the keyboard.
-   2. Open the Launcher and confirm firmware is up to date.
+   2. Open the Launcher and confirm the firmware is 1.2.0. If it is not,
+      update it as in [[*Firmware update][Firmware update]].
    3. Set the hardware Mac/Win slider to *Win/Android*.
    4. In the Launcher, click the *Layer 2* tab (the target base layer).
    5. Click *Import* and select =profiles/xkb_native_f19.json=.
@@ -244,10 +245,10 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    Windows key, its own bracket swap), applied by device name. So
    =XKB_DEFAULT_OPTIONS= governs only other keyboards, such as the Keychron.
 
-   Verification status: the Rhizome options are checked by compiling the
-   keymap with =xkbcli compile-keymap=; they have not been exercised in a
-   running Rhizome session. StumpWM and macOS are unverified, and no macOS
-   Hyper mapping is supplied.
+   Verification status: on ghost the Rhizome session runs these options.
+   =xkbcli dump-keymap-wayland= shows them in the live keymap, and the keys
+   type as the tables above say. StumpWM and macOS are unverified, and no
+   macOS Hyper mapping is supplied.
 
    The explicit parent-repository Make target installs only an XKB symbols
    file; it does not select a layout, register it with GNOME, or import a
