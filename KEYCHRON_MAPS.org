@@ -7,7 +7,7 @@
 This document tracks custom key mappings for the Keychron K10 HE on Linux/Windows.
 
 ** The canonical profile
-   The keyboard runs =xkb_native_f19.json=. It is the stock keymap with one
+   The keyboard runs =profiles/xkb_native_f19.json=. It is the stock keymap with one
    change: the key between left Ctrl and left Alt sends F19 on Layers 2
    and 3. The brackets stay stock in firmware, and the host does the rest:
    =fade:hyper= turns F19 into Hyper, and =fade:bracket_swap= swaps the
@@ -39,10 +39,10 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    - *New Code*: =104= (F13 / 0x0068)
 
    Set it, and the checksum the Launcher checks, with:
-   : python3 fix_keymap.py archive/modified_swapped.json 104
+   : python3 scripts/fix_keymap.py archive/modified_swapped.json 104
 
    The canonical profile uses F19 (=110=) instead:
-   : python3 fix_keymap.py xkb_native_f19.json 110
+   : python3 scripts/fix_keymap.py profiles/xkb_native_f19.json 110
 
    *Host side*: the =fade:f13_hyper= XKB option, from =~/.config/xkb= in
    the dotfiles. Without it F13 arrives as =XF86Tools= and Hyper does
@@ -88,11 +88,42 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
      - ] Key: =560= (Right Brace)
      - *Alpha Keys*: Map to shifted equivalents (Base + 512).
 
+** Launcher access on Linux
+   The Launcher reaches the keyboard through its raw HID endpoint, one of
+   the =/dev/hidraw*= devices, and a firmware update goes through the STM32
+   bootloader, USB =0483:df11=. Without udev rules for them, both are
+   root-only and the Launcher cannot open the keyboard. The =qmk-udev=
+   package supplies rules for both, and provisioning installs it with the
+   =keychron_udev= role in system_scripts. After installing it, unplug the
+   keyboard, plug it back in, and reload the Launcher page.
+
+** Firmware update
+   =scripts/flash-k10.sh= writes Keychron's K10 HE ANSI firmware through the
+   STM32 bootloader with =dfu-util=. The image is not in this repository:
+   download v1.2.0 for the K10 HE ANSI (PID =0x0EA0=) from Keychron's K10 HE
+   firmware page into =firmware/k10_he_ansi_v1.2.0_2605281106.bin=. The
+   script pins that file by its SHA-256 and checks it before it writes. It
+   needs =dfu-util= and =qmk-udev=.
+
+   Start the script first. Once its checks pass, unplug the keyboard, set
+   the mode switch to Cable, and plug it back in with Esc held. The script
+   waits for the bootloader, flashes, and prints the new =bcdDevice=. Then
+   load the profile again and clear Caps Lock as in Application Steps. A
+   failed write leaves the bootloader in place: plug in with Esc held and
+   run the script again.
+
 ** Application Steps
    1. Open the [[https://launcher.keychron.com/][Keychron Launcher]].
    2. Switch keyboard to *Win/Android* mode.
    3. Authorize the device.
-   4. In the *Save/Load* tab, click *Load* and select =xkb_native_f19.json=.
+   4. In the *Save/Load* tab, click *Load* and select =profiles/xkb_native_f19.json=.
+   5. After the load, move the hardware Mac/Win slider to *Mac/iOS*, press
+      Caps Lock to turn it off, and move the slider back to *Win/Android*.
+
+   After a load the keyboard can run Layer 0 (the Mac layer, where the Caps
+   Lock key is Caps Lock) with the slider at *Win/Android*, and Caps Lock
+   stays on. On the Win layer that key sends Left Ctrl, so the lock can be
+   cleared only from the Mac layer.
 
    *Alternatively (Manual VIA)*:
    - Use the *Any* key on Layers 2 and 3 (Col 1, Row 5) to set code =0x006E= (F19).
@@ -110,9 +141,11 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    2. Open the Launcher and confirm firmware is up to date.
    3. Set the hardware Mac/Win slider to *Win/Android*.
    4. In the Launcher, click the *Layer 2* tab (the target base layer).
-   5. Click *Import* and select =xkb_native_f19.json=.
+   5. Click *Import* and select =profiles/xkb_native_f19.json=.
    6. Wait for "Imported Successfully".
-   7. Verify on the physical keyboard, on a host with
+   7. Move the slider to *Mac/iOS*, press Caps Lock to turn it off, and move
+      the slider back to *Win/Android*. The reason is under Application Steps.
+   8. Verify on the physical keyboard, on a host with
       =fade:hyper,fade:bracket_swap=:
       - =[= → =(=    and  =]= → =)=
       - Shift+9 → =[=   and  Shift+0 → =]=
@@ -129,21 +162,30 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    the active layer and bypass whatever Import state is stuck.
 
 ** Project Structure (~/system_scripts/keychron/)
-   - =xkb_native_f19.json=: The canonical profile, with stock brackets and Hyper on F19.
+   - =KEYCHRON_MAPS.org=: This file.
+   - =profiles/xkb_native_f19.json=: The canonical profile, with stock brackets and Hyper on F19.
+   - =scripts/flash-k10.sh=: Writes the firmware in =firmware/= through the STM32 bootloader.
+   - =scripts/fix_keymap.py=: Sets the Hyper key's keycode on Layers 2 and 3 and rewrites the MD5 checksum the Launcher checks.
+   - =scripts/apply_xkb.sh=: Loads the X11 swap and Hyper mapping from =xkb/swap/=.
+   - =autostart/keychron-xkb.desktop=: Runs =scripts/apply_xkb.sh= at an X11 login.
+   - =xkb/swap/=: The X11 symbols =scripts/apply_xkb.sh= loads.
+   - =xkb/native/=: The =keychron_us= layout and its registry entry, for GNOME.
+   - =firmware/=: The firmware image, downloaded by hand and never committed.
    - =archive/original.json=: Stock keymap backup.
    - =archive/xkb_swap.json=: Stock brackets, Hyper on F13.
    - =archive/modified_swapped.json=: Contains both Hyper and Bracket/Parentheses swap.
-   - =swap_brackets.py=: Script that generated the Layer 3 mapping of
-     =archive/modified_swapped.json= and re-calculated the MD5 checksum. It
-     reads =modified.json= (the Hyper change alone), which is no longer in
-     the repository.
-   - =fix_keymap.py=: Sets the Hyper key's keycode on Layers 2 and 3 and rewrites the MD5 checksum the Launcher checks.
+   - =archive/swap_brackets.py=: Script that generated the Layer 3 mapping of
+     =archive/modified_swapped.json= and recalculated the MD5 checksum. It is
+     kept for the record and no longer runs as written: it reads
+     =modified.json= (the Hyper change alone), which is no longer in the
+     repository, and writes =modified_swapped.json= at the top level, not in
+     =archive/=.
 
 ** XKB swap configuration (X11)
    For a Shift-based swap, import =archive/xkb_swap.json= in Launcher with the
    keyboard in Win/Android mode. It restores the stock bracket and Fn
    mappings and sends F13 from the key between left Ctrl and left Alt.
-   Run =keychron/apply_xkb.sh= from an X11 session. It maps F13 to Hyper
+   Run =scripts/apply_xkb.sh= from an X11 session. It maps F13 to Hyper
    on Mod3 and changes the host keymap for all keyboards in that session:
 
    | Key            | Plain | Shift |
@@ -153,18 +195,18 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    | physical [ key | (     | {     |
    | physical ] key | )     | }     |
 
-   The autostart entry =keychron-xkb.desktop= reapplies the XKB map at
-   login. If the desktop resets the map later, rerun =apply_xkb.sh=.
+   The autostart entry =autostart/keychron-xkb.desktop= reapplies the XKB map at
+   login. If the desktop resets the map later, rerun =scripts/apply_xkb.sh=.
    It does not apply to other computers or Wayland sessions.
    =archive/modified_swapped.json= is the previous Fn-based configuration.
 
 ** GNOME-managed X11 layout
    The GNOME input source =keychron_us= uses the system XKB symbols file
    installed by =make install-keychron-xkb= from the parent repository.
-   GNOME discovers the layout through =xkb-native/rules/evdev.xml=, copied
+   GNOME discovers the layout through =xkb/native/rules/evdev.xml=, copied
    to =~/.config/xkb/rules/evdev.xml=. Select the source with:
    : gsettings set org.gnome.desktop.input-sources sources "[('xkb', 'keychron_us')]"
-   Import =xkb_native_f19.json= in Launcher (Win/Android mode). It sends
+   Import =profiles/xkb_native_f19.json= in Launcher (Win/Android mode). It sends
    F19 from the Hyper key; the layout maps F19 to Hyper on Mod3. This
    avoids the multimedia mapping that overrides F13. The old X11 script
    and F13 keymap remain a fallback, not part of this configuration.
@@ -188,7 +230,7 @@ This document tracks custom key mappings for the Keychron K10 HE on Linux/Window
    role.
 
    - =fade:hyper= maps both F13 and F19 to =Hyper_L= on =Mod3=, so
-     =xkb_native_f19.json= (F19) and =archive/xkb_swap.json= (F13) both
+     =profiles/xkb_native_f19.json= (F19) and =archive/xkb_swap.json= (F13) both
      give Hyper.
      =fade:f13_hyper= remains an alias of =fade:hyper=.
    - =fade:bracket_swap= gives the layout in the table of the "XKB swap

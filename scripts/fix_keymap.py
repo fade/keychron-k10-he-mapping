@@ -1,6 +1,6 @@
 """Set the keycode on the K10 HE's left Win key and rewrite the checksum.
 
-Usage: python3 fix_keymap.py KEYMAP.json KEYCODE [OUT.json]
+Usage: python3 scripts/fix_keymap.py KEYMAP.json KEYCODE [OUT.json]
 
 Sets row 5, column 1 on layers 2 and 3 (the Win/Linux base layer and its
 Fn layer) to KEYCODE and writes the file back, or to OUT.json when given.
